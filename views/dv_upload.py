@@ -22,8 +22,10 @@ class UploadFile(Resource):
         self.flask_app = kwargs['flask_app']
 
     @token_required
-    def post(self):
+    def post(self, *args, **kwargs):
         try:
+            current_user = kwargs.get('CURRENT_USER')
+            print(current_user)
             file = request.files.get('file')
             transaction_id = request.form.get('transaction_id')
             token = request.headers.get('x-access-token')  # Optional validation

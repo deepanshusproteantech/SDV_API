@@ -20,6 +20,9 @@ import hashlib
 from views.dv_get_uploaded_file import DownloadDecryptedFile
 from views.dv_login import Login, RefreshToken
 from views.dv_upload import UploadFile
+from views.dv_logout import Logout
+from views.encyption_status import EncryptionStatus
+from views.fetch_encryption_status import FetchEncryptionStatus
 
 load_dotenv()
 
@@ -60,7 +63,9 @@ api.add_resource(Login, '/login', methods=['POST'], resource_class_kwargs={
 api.add_resource(RefreshToken, '/refresh_token', methods=['POST'])
 api.add_resource(UploadFile, "/upload", methods=['POST'], resource_class_kwargs={'flask_app': app})
 api.add_resource(DownloadDecryptedFile, "/download", methods=['GET'])
-
+api.add_resource(Logout, "/logout", methods=['POST'])
+api.add_resource(EncryptionStatus, '/encryption_status', methods=['POST'])
+api.add_resource(FetchEncryptionStatus, '/fetch_encryption_status', methods=['GET'])
 
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=5000, debug=True)

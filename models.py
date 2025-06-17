@@ -556,3 +556,16 @@ class DVFileUploadStatus(db.Model):
     __table_args__ = (
         db.Index('ix_transaction_id_status', 'transaction_id', 'status'),
     )
+
+class DVEncryptionStatus(db.Model):
+    __tablename__ = 'dv_encryption_status'
+    id = db.Column(db.Integer, primary_key=True)
+    transaction_id = db.Column(db.String(100), unique=True, nullable=False)
+    status = db.Column(db.String(20), nullable=False, default='PENDING')
+    message = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (
+        db.Index('ix_transaction_id', 'transaction_id'),
+    )

@@ -39,12 +39,12 @@ def token_required(f):
         try:
             data = jwt.decode(token, 'mytoken12345', algorithms=["HS256"])
             print("token data: ",data)
-            # current_user = DVLogin.query.filter_by(dv_user_id=data['user_id']).first()
+            current_user = DVLogin.query.filter_by(dv_user_id=data['user_id']).first()
             
-            # endpoints =[]
-            endpoints = ['searchfilesfolder', 'updatefolderdetails', 'getfolderfiledetails', 'display_file_shared_by_owner', 'display_shared_owners', 'displaysharedfiles', 'deletefile', 'renamefolder', 'deletefolder',
-                         'listfoldersandfiles', 'dvfolderfiledownloaddetails', 'dvupdateuploadstatus', 'dvuploadentryfile', 'dvcreatefolder',
-                         'filedownloadapi', 'uploadfileapi']
+            endpoints =[]
+            # endpoints = ['searchfilesfolder', 'updatefolderdetails', 'getfolderfiledetails', 'display_file_shared_by_owner', 'display_shared_owners', 'displaysharedfiles', 'deletefile', 'renamefolder', 'deletefolder',
+            #              'listfoldersandfiles', 'dvfolderfiledownloaddetails', 'dvupdateuploadstatus', 'dvuploadentryfile', 'dvcreatefolder',
+            #              'filedownloadapi', 'uploadfileapi']
             print(request.endpoint)
 
             if request.endpoint in endpoints:
@@ -71,7 +71,7 @@ def token_required(f):
         finally:
             db.session.close()
             
-        # kwargs['CURRENT_USER'] = current_user
+        kwargs['CURRENT_USER'] = current_user
         return f(*args, **kwargs)
     return decorated
 

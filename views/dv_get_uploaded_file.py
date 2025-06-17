@@ -12,8 +12,10 @@ load_dotenv()
 
 class DownloadDecryptedFile(Resource):
     @token_required
-    def get(self):
+    def get(self, *args, **kwargs):
         try:
+            current_user = kwargs.get('CURRENT_USER')
+            print(current_user)
             transaction_id = request.args.get('transaction_id')
             if not transaction_id:
                 return {"message": "Transaction ID is required"}, 400

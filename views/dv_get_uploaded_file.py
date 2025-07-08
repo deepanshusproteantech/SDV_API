@@ -15,7 +15,8 @@ class DownloadDecryptedFile(Resource):
     def get(self, *args, **kwargs):
         try:
             current_user = kwargs.get('CURRENT_USER')
-            print(current_user)
+            print("Current user:", current_user)
+
             transaction_id = request.args.get('transaction_id')
             if not transaction_id:
                 return {"message": "Transaction ID is required"}, 400
@@ -32,21 +33,35 @@ class DownloadDecryptedFile(Resource):
             if record.status == "FAILED":
                 return {"message": "No file uploaded by this transaction ID"}, 404
 
-            filename = record.filename
-            download_dir = "downloads"
-            os.makedirs(download_dir, exist_ok=True)
+            # filename = record.filename
+            # download_dir = "downloads"
+            # os.makedirs(download_dir, exist_ok=True)
+            #
+            # # Download from MinIO
+            # success = download_minio(filename, download_dir, bucket=os.getenv("BUCKET"))
 
-            # Download from MinIO
-            success = download_minio(filename, download_dir, bucket=os.getenv("BUCKET"))
+            # Use minio_path
+            minio_path = record.minio_path
+            if not minio_path:
+                return {"message": "MinIO path not stored in DB"}, 500
+
+            download_dir = "downloads"
+            bucket_name = os.getenv("BUCKET")
+
+            success, result = download_minio(minio_path, download_dir, bucket=bucket_name)
+
             if not success:
                 return {"message": "Failed to download file from MinIO"}, 500
 
-            # Reconstruct original filename (remove transaction ID prefix)
-            original_name = filename.split("_", 1)[-1]
-            file_path = os.path.join(download_dir, filename)
+            # result is the local file path
+            local_file_path = result
+
+            ## Reconstruct original filename (remove transaction ID prefix)
+            # file_path = os.path.join(download_dir, filename)
+            original_name = record.filename.split("_", 1)[-1]
 
             response = send_file(
-                file_path,
+                local_file_path,
                 as_attachment=True,
                 download_name=original_name
             )
@@ -55,7 +70,7 @@ class DownloadDecryptedFile(Resource):
             @response.call_on_close
             def cleanup():
                 try:
-                    os.remove(file_path)
+                    os.remove(local_file_path)
                     print("Temporary file cleaned up.")
                 except Exception as e:
                     print("Cleanup failed:", str(e))

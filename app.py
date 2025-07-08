@@ -43,6 +43,10 @@ app.config['TOKEN_CACHE'] = TTLCache(maxsize=1000, ttl=1200)
 
 r = redis.Redis(host='10.101.104.140', port=6379, db=0)
 
+# Ideally defined globally in your Flask app startup code:
+TOKEN_BLACKLIST = TTLCache(maxsize=10000, ttl=3*60*60)
+app.config['TOKEN_BLACKLIST'] = TOKEN_BLACKLIST
+
 db.init_app(app)
 bcrypt = Bcrypt()
 
@@ -63,7 +67,10 @@ api.add_resource(Login, '/login', methods=['POST'], resource_class_kwargs={
 api.add_resource(RefreshToken, '/refresh_token', methods=['POST'])
 api.add_resource(UploadFile, "/upload", methods=['POST'], resource_class_kwargs={'flask_app': app})
 api.add_resource(DownloadDecryptedFile, "/download", methods=['GET'])
-api.add_resource(Logout, "/logout", methods=['POST'])
+api.add_resource(Logout, "/logout", methods=['POST'], resource_class_kwargs={
+        'app': app,
+        'token_cache': app.config['TOKEN_CACHE']
+    })
 api.add_resource(EncryptionStatus, '/encryption_status', methods=['POST'])
 api.add_resource(FetchEncryptionStatus, '/fetch_encryption_status', methods=['GET'])
 

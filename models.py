@@ -548,10 +548,11 @@ class DVFileUploadStatus(db.Model):
     transaction_id = db.Column(db.String(100), unique=True, nullable=False, index=True)
     filename = db.Column(db.String(255), nullable=False)
     status = db.Column(db.String(50), nullable=False, default='PENDING')  # PENDING | UPLOADING | SUCCESS | FAILED
+    minio_path = db.Column(db.String(512), nullable=True)  # NEW: store full object path
     etag = db.Column(db.String(255), nullable=True)  # MinIO etag if uploaded
     error_message = db.Column(db.Text, nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now())
+    updated_at = db.Column(db.DateTime, default=datetime.now(), onupdate=datetime.now())
 
     __table_args__ = (
         db.Index('ix_transaction_id_status', 'transaction_id', 'status'),

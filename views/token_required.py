@@ -1,5 +1,7 @@
 
 from flask import Flask, request, jsonify, current_app
+
+
 from models import db, DVLogin
 from datetime import datetime, timedelta
 from functools import wraps
@@ -36,6 +38,10 @@ def token_required(f):
         token = request.headers.get('x-access-token')
         if not token:
             return {"message": "Token is missing!"}, 401
+        token_blacklist = current_app.config.get("TOKEN_BLACKLIST")
+        if token_blacklist and token in token_blacklist:
+            print("Token has been revoked. Please log in again.")
+            return {"message": "Token has been revoked. Please log in again."}, 401
         try:
             data = jwt.decode(token, 'mytoken12345', algorithms=["HS256"])
             print("token data: ",data)

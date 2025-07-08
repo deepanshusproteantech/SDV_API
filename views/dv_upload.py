@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from flask_restful import Resource
 from flask import request, current_app
 import os
@@ -64,13 +66,22 @@ class UploadFile(Resource):
     def upload_background(self, transaction_id, stored_filename, stored_path, app):
         with app.app_context():
             try:
+                # Generate folder structure e.g. 2025/06/18
+                today = datetime.now()
+                subfolder = f"{today.year}/{today.month:02d}/{today.day:02d}"
+
+                # Full object path in MinIO
+                minio_object_path = f"{subfolder}/{stored_filename}"
+
                 # Update status to UPLOADING
                 status_entry = DVFileUploadStatus.query.filter_by(transaction_id=transaction_id).first()
                 if status_entry:
                     status_entry.status = "UPLOADING"
+                    status_entry.minio_path = minio_object_path
                     db.session.commit()
 
-                success, result = upload_minio(stored_filename, stored_path, bucket=os.getenv("BUCKET"))
+                # success, result = upload_minio(stored_filename, stored_path, bucket=os.getenv("BUCKET"))
+                success, result = upload_minio(minio_object_path, stored_path, bucket=os.getenv("BUCKET"))
 
                 if success:
                     status_entry.status = "SUCCESS"
@@ -80,6 +91,11 @@ class UploadFile(Resource):
                     status_entry.error_message = result
 
                 db.session.commit()
+
+                print("Stored path: ", stored_path)
+                # Optionally delete local file after upload
+                if os.path.exists(stored_path):
+                    os.remove(stored_path)
 
             except Exception as e:
                 print("Background upload failed:", str(e))

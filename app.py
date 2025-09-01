@@ -37,7 +37,7 @@ app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
     "pool_timeout": 60,      # Increase wait time
     "pool_recycle": 1800,    # Prevent stale connections
 }
-
+# app.config['SQLALCHEMY_ECHO'] = True
 #token_cache = TTLCache(maxsize=1000, ttl=1200)  # Cache for 20 minutes
 app.config['TOKEN_CACHE'] = TTLCache(maxsize=1000, ttl=1200)
 
@@ -57,7 +57,7 @@ migrate = Migrate(app, db)
 api = Api(app)
 
 api.add_resource(Login, '/login', methods=['POST'], resource_class_kwargs={
-        'app': app,
+        # 'app': app,
         'token_cache': app.config['TOKEN_CACHE']
     })
 # api.add_resource(Logout, '/logout', methods=['POST'], resource_class_kwargs={
@@ -74,5 +74,5 @@ api.add_resource(Logout, "/logout", methods=['POST'], resource_class_kwargs={
 api.add_resource(EncryptionStatus, '/encryption_status', methods=['POST'])
 api.add_resource(FetchEncryptionStatus, '/fetch_encryption_status', methods=['GET'])
 
-if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=5000, debug=True)
+# if __name__ == "__main__":
+#     app.run(host='0.0.0.0', port=5000, debug=True)
